@@ -23,3 +23,4 @@
 | [non-producing-session-review-pilot.md](non-producing-session-review-pilot.md) | G4 评分复核首试：非产出会话独立复核内容分的四步操作面与三条边界（U1 常态化路径实测闭合） | 待审核 |
 | [browser-e2e-acceptance-spike-lessons.md](browser-e2e-acceptance-spike-lessons.md) | 浏览器 E2E 验收能力 Spike：能力基线（导航类 15/15、搜索与视口外 0/6 已知限制）+ 集成要点（协议兼容/补丁面/选项分块/DONE 独立校验）+ Windows 内网坑（HF 镜像禁 xet、端口双绑、CPU torch 顺序、venv 分工） | 待审核 |
 | [evidence-collection-convergence-discipline.md](evidence-collection-convergence-discipline.md) | 证据采集收敛纪律：异步证据等状态收敛（非固定 sleep）、环境缺口给可执行指引、失败路径显式记失败断言 | 已确认 |
+| [dsh-upgrade-preset-playbook.md](dsh-upgrade-preset-playbook.md) | DSH 升级防丢预设 playbook：架构师预设固化 profile patch 层 + 分身走 twin inject 天然抗升级 + verify/install 双脚本升级 SOP；教训：App 会动态追加 patch 条目（禁截文件尾）、preset schema 跨版本漂移 | 已确认 |

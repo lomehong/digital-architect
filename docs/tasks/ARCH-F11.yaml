@@ -1,0 +1,8 @@
+id: ARCH-F11
+title: 后续：.gitattributes 全仓 renormalize 评估
+level: L1
+status: 待执行
+root: .
+createdAt: 2026-12-01 13:09:51
+events:
+  - 2026-12-01 13:09:51 | create | by=lome | level=L1 | accept=评估爆炸半径（受影响文件数/平台）落 docs/designs，主人拍板后执行

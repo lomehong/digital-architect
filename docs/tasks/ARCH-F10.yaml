@@ -1,0 +1,8 @@
+id: ARCH-F10
+title: 后续：Actions 版本 SHA 钉死 + Windows CI 矩阵评估
+level: L1
+status: 待执行
+root: .
+createdAt: 2026-12-01 13:09:51
+events:
+  - 2026-12-01 13:09:51 | create | by=lome | level=L1 | accept=两 workflow action 钉 SHA 并注释版本；矩阵评估结论落 docs/designs

@@ -1,0 +1,8 @@
+id: ARCH-F08
+title: 后续：dsh-yuyi 0.1.4→v0.1.9 升级（含 130 例与 twin 套件兼容验证）
+level: L2
+status: 待执行
+root: .
+createdAt: 2026-12-01 13:09:50
+events:
+  - 2026-12-01 13:09:50 | create | by=lome | level=L2 | accept=pnpm install 后 130 例绿；对照数字分身套件协议兼容；父仓指针更新并推送

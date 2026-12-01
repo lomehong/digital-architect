@@ -1,0 +1,8 @@
+id: ARCH-F09
+title: 后续：docker/ 运行态与密钥文件外移源码树
+level: L1
+status: 待执行
+root: .
+createdAt: 2026-12-01 13:09:51
+events:
+  - 2026-12-01 13:09:51 | create | by=lome | level=L1 | accept=docker/ 下无未跟踪运行态与密钥；.gitignore/README 说明落点

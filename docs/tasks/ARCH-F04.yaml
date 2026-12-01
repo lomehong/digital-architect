@@ -1,0 +1,8 @@
+id: ARCH-F04
+title: 文档对齐五文件（README/能力地图/adapters×2/HANDOFF L5）
+level: L0
+status: 待执行
+root: .
+createdAt: 2026-12-01 13:09:50
+events:
+  - 2026-12-01 13:09:50 | create | by=lome | level=L0 | accept=现行指引无 architect-implement；README 技能数 18 且无重复树块；dsh.md 用 ask_user_question；oh-my-pi.md 引用路径全部存在；能力地图条目 50

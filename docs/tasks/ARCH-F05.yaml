@@ -1,0 +1,8 @@
+id: ARCH-F05
+title: 预设去机器路径 + link-skills -UserGlobal dry-run
+level: L1
+status: 待执行
+root: .
+createdAt: 2026-12-01 13:09:50
+events:
+  - 2026-12-01 13:09:50 | create | by=lome | level=L1 | accept=cordis.patch.yml 零绝对路径（占位符）；install -Force 后 profile patch 零占位符且路径存在；verify 全 PASS；link-skills.ps1 -UserGlobal dry-run 列出 18 条计划零写入

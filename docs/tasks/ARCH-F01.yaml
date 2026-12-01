@@ -1,0 +1,10 @@
+id: ARCH-F01
+title: 知识库红灯修复 + 流程 K 文本对齐
+level: L0
+status: 执行中
+root: .
+createdAt: 2026-12-01 13:09:49
+claimedBy: lome
+events:
+  - 2026-12-01 13:09:49 | create | by=lome | level=L0 | accept=knowledge-lint 0 error exit 0；术语表与流水线条目的流程 K 无 implement 阶段；随后推送 3 个积压提交与本票（Q1 授权）
+  - 2026-12-01 13:10:08 | claim | by=lome

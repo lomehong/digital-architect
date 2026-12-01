@@ -1,0 +1,8 @@
+id: ARCH-F03
+title: CI 加三步测试 + PROTECTED 扩展 + 超时/缓存
+level: L1
+status: 待执行
+root: .
+createdAt: 2026-12-01 13:09:50
+events:
+  - 2026-12-01 13:09:50 | create | by=lome | level=L1 | accept=ci.yml 跑 core/dsh-architect vitest 与 omp-redact node --test 本机绿；gate-guard PROTECTED 增台账脚本/基线/core tests/三子模块指针，selftest 绿；timeout-minutes 15 + npm cache；提交带 Gate-Approved

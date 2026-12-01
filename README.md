@@ -5,7 +5,7 @@
 
 ## 一句话
 
-基于**数字分身套件已有的 Harness 机制**（任务看板/账本治理/共享记忆/守卫纪律/验收语义）+ **两篇方法论文章**（阿里技术《AI Friendly 后端架构》与千问平台《架构师 Agent 系统化落地》），搭建架构师 Agent。**架构师 Agent ≠ 从零写新 Agent**：分身已有的 Harness 不动，补三个新件——知识工程（`architect-knowledge/`）、**流程 SKILL 集**（`skills/`，现 13 个：五流程 + knowledge-distill + archify + codebase-graph×2 + yuyi×5）、产出规范（`templates/`）。
+基于**数字分身套件已有的 Harness 机制**（任务看板/账本治理/共享记忆/守卫纪律/验收语义）+ **两篇方法论文章**（阿里技术《AI Friendly 后端架构》与千问平台《架构师 Agent 系统化落地》），搭建架构师 Agent。**架构师 Agent ≠ 从零写新 Agent**：分身已有的 Harness 不动，补三个新件——知识工程（`architect-knowledge/`）、**流程 SKILL 集**（`skills/`，现 18 个：流程 K 三件 + 流程 D 六件 + knowledge-distill + archify + codebase-graph×2 + yuyi×5；2026-10-11 双流程收敛）、产出规范（`templates/`）。
 
 ## 目录结构
 
@@ -22,17 +22,18 @@ digital-architect\
 │   ├── scenario\                   ← 场景→技术映射（架构设计流水线）
 │   ├── practice\                   ← 历史决策/事故教训/可复用模式
 │   └── reference\                  ← 外部领域引用（不复制对方知识）
-├── skills\                            ← 技能权威源（13 个：五流程 + knowledge-distill + archify + codebase-graph×2 + yuyi×5；宿主发现根经 scripts/link-skills 链接化挂载）
+├── skills\                            ← 技能权威源（18 个：流程 K 三件 + 流程 D 六件 + knowledge-distill + archify + codebase-graph×2 + yuyi×5；宿主发现根经 scripts/link-skills 链接化挂载）
 │   ├── architect-prd-digest\       ← 需求准入：需求拷问 → 六项覆盖检查 → 结构化需求包
 │   ├── architect-design\           ← 设计主流程：渐进披露四层装载 → Gap Analysis → 六维度方案（§五规则拆解法）
 │   ├── architect-review\           ← 方案评审 + 实现评审：五问检查 + 六维度覆盖评分 + 双轴子代理评审
-│   ├── architect-implement\        ← 开发执行：测试清单先行 → ready-frontier 并行 → 小步提交 → 对照自检 → retro
+│   ├── grilling / spec-align / ticket-split / impl-discipline / dual-axis-review / retro
+│   │                                ← 流程 D 六件（研发执行编排，2026-10-11 落定；architect-implement 已退役）
 │   ├── knowledge-distill\          ← 知识蒸馏：外部材料 → 五类结构落库（待审核入库）
 │   ├── archify\                    ← 外部技能：架构系统地图（pin c1443b3，接入记录见 reference/archify-integration.md）
 │   ├── codebase-graph-*\           ← 外部技能：代码库业务/模块规则图（×2）
 │   └── yuyi-*\                     ← 外部技能：御驿协作知识层（×5）
 ├── browser-acceptance\             ← 浏览器端到端验收能力包（jev-ultrafast + 本地 Laya System-1 决策 + 独立 Chrome；2026-09-25 落定，README 有用法与红线）
-├── scripts\                            ← 门禁与工具（link-skills bootstrap / check-skills-sync 链接健康检查 / gate-guard / task-ledger / lint-knowledge）
+├── scripts\                            ← 门禁与工具（link-skills bootstrap / check-skills-sync 链接健康检查（期望锚定 HEAD 树） / gate-guard / task-ledger / verify-dsh-preset；lint-knowledge 在 dsh-architect/scripts）
 ├── docs\
 │   ├── 能力地图.md                   ← 一页读完体系能力（纯索引，维护纪律见文件头）
 │   └── designs\                      ← 设计档案（需求包/技术方案/评审结论/走查记录）
@@ -43,17 +44,10 @@ digital-architect\
 ├── dsh-architect\                    ← submodule：dsh 宿主外壳插件（lomehong/dsh-architect，决策 D10/D11）
 ├── omp-architect\                    ← submodule：omp 宿主外壳（lomehong/omp-architect，决策 D11）
 └── dsh-yuyi\                         ← submodule：御驿通信（lomehong/dsh-yuyi，双总仓共享——架构师经它与数字分身通讯）
+```
 
 > 技能发现根（`.claude/skills`、`.omp/skills`、`.dsh/skills`）= 机器本地链接 → `skills/`，
 > 由 `scripts/link-skills` bootstrap 维护（新克隆先跑一次；不入 git）。
-├── templates\
-│   └── executable-design.md        ← 可执行技术方案模板（六维度+五问）
-├── packages\
-│   └── architect-core\              ← 宿主中立核心（纯函数唯一事实源：coverage/digest/lint/kbcollect）
-├── dsh-architect\                    ← submodule：dsh 宿主外壳插件（lomehong/dsh-architect，决策 D10/D11）
-├── omp-architect\                    ← submodule：omp 宿主外壳（lomehong/omp-architect，决策 D11）
-└── dsh-yuyi\                         ← submodule：御驿通信（lomehong/dsh-yuyi，双总仓共享——架构师经它与数字分身通讯）
-```
 
 ## 仓库定位与总仓边界（决策 D10）
 
@@ -73,24 +67,21 @@ digital-architect\
 
 新增宿主 = 复制一份适配文件覆盖五个面；不修改 SKILL 与知识库。
 
-## 五个 SKILL 的协作关系
+## 双流程协作关系（2026-10-11 落定：流程 K 无实施环节，落定方案转入流程 D）
 
 ```
 需求 ──→ architect-prd-digest ──→ 结构化需求包
               │（准入不通过：登记未知/待确认，返回补齐）
               ▼
         architect-design ──→ 可执行技术方案（templates/executable-design.md）
-              │（人工决策门：按适配层——dsh=ask_user + 账本审批；omp=ask + 强制确认）
+              │（人工决策门：按适配层——dsh=ask_user_question + 账本审批；omp=ask + 强制确认）
               ▼
         architect-review ──→ 方案评审：五问 + 六维度评分
-              │（通过 → 主人确认落定 → 执行方由主人点名）
+              │（通过 → 主人确认落定 → 回灌 practice/；落定方案从拆票转入流程 D）
               ▼
-        architect-implement ──→ 测试清单先行 → feature 分支 → 小步提交 → 对照自检
-              │（停止条件命中即停；触治理面走宿主审批）
-              ▼
-        architect-review（实现评审：非编码会话复跑抽查）
-              │（通过 → 主人确认 → 合并交付 → 经验回灌 practice/）
-              ▼（评审不通过：带意见返回对应上游）
+   ┌ 流程 D ─ grilling（拷问）→ spec-align（规格）→ ticket-split（拆票，发布 docs/tasks 台账）
+   │          → impl-discipline（单票红绿纪律）→ dual-axis-review（标准轴+规格轴）→ retro（回顾）
+   └ 评审不通过：带意见返回对应上游；治理面动作（push/发布/删除）走宿主审批
 
 横切：knowledge-distill ──→ 外部材料蒸馏 → 五类结构落库（status: 待审核 → 主人确认升级）
 ```

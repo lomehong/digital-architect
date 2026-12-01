@@ -1,10 +1,13 @@
 id: ARCH-F03
 title: CI 加三步测试 + PROTECTED 扩展 + 超时/缓存
 level: L1
-status: 执行中
+status: 待确认
 root: .
 createdAt: 2026-12-01 13:09:50
 claimedBy: lome
+reportedAt: 2026-12-01 13:17:22
+reportSummary: ci.yml 新增三步单测（本机 core 44/44、dsh-architect 40/40、omp-redact 32/32）+ timeout-minutes 15 + setup-node cache npm（双 lockfile）；docker.yml timeout 15；gate-guard PROTECTED +task-ledger.mjs/browser-acceptance/**/core tests/**/三子模块指针（探针验证精确匹配）；gate-guard-selftest 三态 exit 0；YAML 解析 OK；提交已推送（Gate-Approved Q4/Q6/Q7）；CI 结果待观察；偏离说明：docker 冷构建可能超 15 分钟，届时评估上调
 events:
   - 2026-12-01 13:09:50 | create | by=lome | level=L1 | accept=ci.yml 跑 core/dsh-architect vitest 与 omp-redact node --test 本机绿；gate-guard PROTECTED 增台账脚本/基线/core tests/三子模块指针，selftest 绿；timeout-minutes 15 + npm cache；提交带 Gate-Approved
   - 2026-12-01 13:15:50 | claim | by=lome
+  - 2026-12-01 13:17:22 | report | by=lome

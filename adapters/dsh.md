@@ -15,7 +15,7 @@ owner: 主人
 
 ## 判别特征（任一命中即 dsh 宿主）
 
-会话工具面出现以下任一项：`ask_user`、`task_delegate` / `task_claim` / `task_report`、
+会话工具面出现以下任一项：`ask_user_question`、`task_delegate` / `task_claim` / `task_report`、
 账本审批（今日待办 / approvals）、`read` 之外另有 memory 读写工具。
 环境特征：DSH_HOME 家目录、web 会话（默认端口 3088）。
 
@@ -23,9 +23,9 @@ owner: 主人
 
 | 门 | dsh 落地 |
 |---|---|
-| Unknown（未知） | `ask_user` 会话内提问 |
-| Conflict（知识/事实冲突） | `ask_user` + 按事实类型回对应来源核对（代码/已确认知识/实践记录） |
-| Business Trade-off（业务取舍） | `ask_user`，带倾向建议与理由，主人拍板 |
+| Unknown（未知） | `ask_user_question` 会话内提问 |
+| Conflict（知识/事实冲突） | `ask_user_question` + 按事实类型回对应来源核对（代码/已确认知识/实践记录） |
+| Business Trade-off（业务取舍） | `ask_user_question`，带倾向建议与理由，主人拍板 |
 | Cross-team Commitment（跨团队/跨会话承诺） | 看板派发 + 御驿协同 |
 | Compliance（合规） | 账本 L2+ 审批（3 分钟令牌 + 今日待办批准 + 30 天授权） |
 | High-risk Change（高风险变更） | 账本 L2/L3 拦截，强制人工审批 |
@@ -39,7 +39,7 @@ owner: 主人
 | `create` | `task_delegate` 立项（任务描述含可验收条目，附方案路径） |
 | `claim` | `task_claim`（会话压缩后 session 变化由看板接管语义处理） |
 | `report` | `task_report`（内容含可逆性分级：单向门/双向门 + 爆炸半径，2026-10-10 契约字段扩展） |
-| `confirm` | 今日待办确认/驳回（**只有主人可发起**） |
+| `confirm` | `task_approve`（今日待办确认/驳回，**只有主人可发起**） |
 | `list` | 看板面板 / activity 查询 |
 
 - **验收语义**：自报 ≠ 完成——进「待确认」，主人在今日待办确认/驳回后才落定终态；
@@ -61,7 +61,7 @@ owner: 主人
 - **身份红线（主人 2026-09-11 裁决）**：御符按实例签发，分身与架构师不共享身份；同进程第二 preset 共享御符的形态已被排除——严格进程隔离用 `$DSH_HOME/profiles/architect/` 备用脚手架（dsh-yuyi v0.1.5 + dsh-architect v0.3.1）；
 - **降级面**：Hub 不可达 → 协同降级为主人中转（保守侧），单实例架构师职能不受影响。
 
-## 代码执行面（architect-implement 落地面，2026-09-11）
+## 代码执行面（impl-discipline 落地面；原 architect-implement 2026-09-11 起、2026-10-11 退役，流程 D 接管）
 
 | 面 | dsh 落地 |
 |---|---|

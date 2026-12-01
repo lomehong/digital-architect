@@ -79,11 +79,11 @@ owner: 主人
 - **检查工具**：独立外壳仓 **omp-architect**（`github.com/lomehong/omp-architect`，大脑仓子模块）——CustomToolFactory ×4
   （`architect_digest` / `architect_design` / `architect_review` / **`architect_lint`**），复用同一核心 `packages/architect-core`（单一事实源）。
   挂载：`~/.omp/agent/tools/architect/index.ts` → `/opt/architect/omp-architect/src/index.ts`（v3 容器已接；
-  非 v3 环境则把 `src/omp.ts`（或构建产物）路径配置进 omp 工具发现）。
+  非 v3 环境则把 `omp-architect/src/index.ts`（Bun 直载 TS，无构建产物）路径配置进 omp 工具发现）。
 - **降级面**：检查工具缺席 → SKILL 流程照跑（六维度/五问人工执行）；无账本 → 治理类动作
   一律 `ask` 主人，**不得静默放行**。
 
-## 代码执行面（architect-implement 落地面，2026-09-11）
+## 代码执行面（impl-discipline 落地面；原 architect-implement 2026-09-11 起、2026-10-11 退役，流程 D 接管）
 
 | 面 | omp 落地 |
 |---|---|
@@ -99,7 +99,7 @@ owner: 主人
 
 | 面 | dsh | oh-my-pi |
 |---|---|---|
-| 会话内提问 | `ask_user` | `ask` |
+| 会话内提问 | `ask_user_question` | `ask` |
 | 治理审批 | 账本 L0-L3（今日待办） | 无对应物 → 强制 `ask` + approval-mode |
 | 任务面 | 看板（task_delegate/claim/report，跨会话权威） | `todo` + `task` 子代理（会话内） |
 | 记忆 | dsh-memory（HTTP，替代语义） | memory bank（retain/recall）+ 本仓库 git 为权威 |
@@ -112,7 +112,7 @@ docker/ 目录提供官方 omp 宿主的容器形态。**v3 起大脑与现场�
 
 - **workspace = 目标项目**（参数化）：`TARGET_PROJECT=<目标项目路径> docker compose up -d`——架构师服务谁，workspace 就绑谁；
 - **大脑 = digital-architect 仓**：挂 `/opt/architect:ro`（SKILL/检查器/适配层规则面，模型不可改），两个写入面单独放行：`architect-knowledge`（蒸馏落库）与 `docs`（方案产出）rw；
-- **系统级能力（agent 级，不随 workspace 切换）**：SKILL 权威源挂 `/home/pi/.omp/agent/skills:ro`；检查器经 `/home/pi/.omp/agent/tools`（docker/agent-tools）以绝对路径 `/opt/architect/omp-architect/src/index.ts` 转发（CustomToolFactory ×4）；
+- **系统级能力（agent 级，不随 workspace 切换）**：SKILL 权威源挂 `/home/pi/.omp/agent/skills:ro`；检查器经 `/home/pi/.omp/agent/tools`（容器内由仓内 `.omp/tools/architect/` 发现加载）转发到 `/opt/architect/omp-architect/src/index.ts`（CustomToolFactory ×4；插件经 `omp plugin link` 注册，见 `docker/docker-compose.yml`）；
 - **路径约定**：SKILL 正文仓库相对路径相对大脑仓根 `/opt/architect` 解析（各 SKILL 头部「路径基准」注）；
 - 镜像：node24 + Bun（npm 分发）+ 官方 `@oh-my-pi/pi-coding-agent`（omp 18.x）；LLM 经 `docker/.env` 的 DEEPSEEK_API_KEY → `deepseek/deepseek-flash`（config.yml）；
 - 用法：`docker exec -it oh-my-pi omp`（TUI）/ `docker compose run --rm omp -p "需求"`；

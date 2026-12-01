@@ -28,6 +28,15 @@ const PROTECTED = [
   'docs/metrics/**',
   'scripts/gate-guard.mjs',
   'scripts/check-skills-sync.mjs',
+  // 2026-12-01 ARCH-F03（系统性评价 P1-4/P2-9，主人批准拷问 Q6）：
+  // 台账脚本（任务面契约实现）、验收基线（browser-acceptance 红线 6「不得改考卷」此前不生效）、
+  // core 测试目录（测试即考卷）、三个子模块指针（升子模块同样需 Gate-Approved，对齐纪律 6/7）
+  'scripts/task-ledger.mjs',
+  'browser-acceptance/**',
+  'packages/architect-core/tests/**',
+  'dsh-architect',
+  'omp-architect',
+  'dsh-yuyi',
 ]
 
 function git(args) {

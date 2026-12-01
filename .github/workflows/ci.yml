@@ -13,6 +13,7 @@ jobs:
   lint-knowledge:
     name: 知识库结构校验（knowledge-lint）
     runs-on: ubuntu-latest
+    timeout-minutes: 15   # 2026-12-01 ARCH-F03：卡死即止损（此前无上限）
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,6 +26,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          # 2026-12-01 ARCH-F03：npm 依赖缓存（两个 lockfile；omp-redact 零依赖无需缓存）
+          cache: npm
+          cache-dependency-path: |
+            packages/architect-core/package-lock.json
+            dsh-architect/package-lock.json
       - name: Gate Guard（门禁资产变更防护——红线提案落地，error 阻断）
         env:
           GATE_BASE: ${{ github.event.before }}
@@ -38,6 +44,13 @@ jobs:
           npm --prefix packages/architect-core run build
           npm --prefix dsh-architect ci
           npm --prefix dsh-architect run build
+      # 2026-12-01 ARCH-F03：仓内测试对合并有约束力（此前 CI 只 build 不 test——系统性评价 P1-4）
+      - name: 单测 · architect-core（vitest）
+        run: npm --prefix packages/architect-core test
+      - name: 单测 · dsh-architect（vitest）
+        run: npm --prefix dsh-architect test
+      - name: 单测 · extensions/omp-redact（node --test，零依赖）
+        run: npm --prefix extensions/omp-redact test
       - name: knowledge-lint（error 阻断——主人 2026-09-10 拍板 Q1）
         run: node dsh-architect/scripts/lint-knowledge.mjs architect-knowledge
       - name: 技能发现根链接健康检查（链接化收敛，2026-10-10——先建后检两步）

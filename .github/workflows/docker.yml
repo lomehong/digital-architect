@@ -21,6 +21,7 @@ permissions:
 jobs:
   build-push:
     runs-on: ubuntu-latest
+    timeout-minutes: 15   # 2026-12-01 ARCH-F03：卡死即止损（冷构建若超时再评估上调）
     steps:
       - uses: actions/checkout@v4
 

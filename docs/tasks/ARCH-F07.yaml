@@ -1,13 +1,17 @@
 id: ARCH-F07
 title: 卫生杂项：删失效 stash、修 .omp/tools 悬空导入、.gitattributes 规则
 level: L0
-status: 待确认
+status: 已落定
 root: .
 createdAt: 2026-12-01 13:09:50
 claimedBy: lome
 reportedAt: 2026-12-01 13:22:30
 reportSummary: .omp/tools/architect/index.ts 转发目标 /opt/architect/dsh-architect/src/omp.ts → /opt/architect/omp-architect/src/index.ts（本机对应 omp-architect/src/index.ts 存在）；.gitattributes 增 *.txt/*.html/LICENSE text eol=lf；stash@{0} 已删（stash list 空，内容已在工作树）；提交已推送
+confirmedBy: 主人
+confirmedVia: 主人消息「确认」2026-12-01（会话自报后确认）
+confirmedAt: 2026-12-01 13:40:47
 events:
   - 2026-12-01 13:09:50 | create | by=lome | level=L0 | accept=git stash list 空；.omp/tools/architect/index.ts 导入目标存在；.gitattributes 含 *.txt/*.html/LICENSE LF 规则
   - 2026-12-01 13:22:00 | claim | by=lome
   - 2026-12-01 13:22:30 | report | by=lome
+  - 2026-12-01 13:40:47 | confirm | by=lome

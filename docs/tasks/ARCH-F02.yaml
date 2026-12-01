@@ -1,13 +1,17 @@
 id: ARCH-F02
 title: 堵空集假绿：技能检查锚定 HEAD 树、台账空集警告、.sh 过滤对齐
 level: L1
-status: 待确认
+status: 已落定
 root: .
 createdAt: 2026-12-01 13:09:49
 claimedBy: lome
 reportedAt: 2026-12-01 13:15:31
 reportSummary: check-skills-sync.mjs/link-skills.ps1 -Check/link-skills.sh --check 期望集合锚定 HEAD 树：缺失必红、未入 HEAD 警告、无锚点 exit 2；--expect/-Expect/EXPECT 供夹具；task-ledger --validate 空台账显式「⚠️ 空台账 0 条」exit 0 且扫 .yml；.sh 按 SKILL.md 过滤（修 && 导致的 set -e 静默退出）。验收 12 项绿：selftest 6 判定、实跑 18=HEAD 18、伪造 bogus 三脚本必红、夹具 a 链 b 不链；提交已推送（Gate-Approved Q4）
+confirmedBy: 主人
+confirmedVia: 主人消息「确认」2026-12-01（会话自报后确认）
+confirmedAt: 2026-12-01 13:40:47
 events:
   - 2026-12-01 13:09:49 | create | by=lome | level=L1 | accept=check-skills-sync/link-skills -Check/--check 期望数=HEAD 树含 SKILL.md 目录数，空集必红；task-ledger --validate 空台账显式警告 exit 0 且扫 .yml；selftest 绿；提交带 Gate-Approved
   - 2026-12-01 13:12:00 | claim | by=lome
   - 2026-12-01 13:15:31 | report | by=lome
+  - 2026-12-01 13:40:47 | confirm | by=lome

@@ -15,7 +15,9 @@ param(
   [switch]$Check,
   [ValidateSet('link', 'copy')][string]$Mode = 'link',
   [string]$Roots = '.claude/skills,.omp/skills,.dsh/skills',
-  [string]$Repo = ''
+  [string]$Repo = '',
+  # 2026-12-01 空集假绿修复（ARCH-F02）：-Check 的期望技能集合锚定 HEAD 树；夹具/非 git 场景用 -Expect a,b,c 显式给出
+  [string]$Expect = ''
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Repo) { $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path }
@@ -33,9 +35,28 @@ function Get-SkillNames {
   Get-ChildItem $src -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } | Select-Object -ExpandProperty Name
 }
 
+# 期望技能集合：HEAD 树中 skills/<name>/SKILL.md（与 check-skills-sync.mjs 同口径）；-Expect 优先（夹具用）；git 不可用 → $null（调用方 fail-closed）
+function Get-ExpectedNames {
+  if ($Expect) { return @($Expect.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
+  $lines = & git ls-tree -r --name-only HEAD skills 2>$null
+  if ($LASTEXITCODE -ne 0) { return $null }
+  $names = @()
+  foreach ($l in $lines) { if ($l -match '^skills/([^/]+)/SKILL\.md$') { $names += $Matches[1] } }
+  return @($names | Sort-Object -Unique)
+}
+
 $problems = @()
-$skills = Get-SkillNames
+$skills = @(Get-SkillNames)
 $fixed = 0
+
+if ($Check) {
+  # 空集假绿守卫：源被清空时「0 技能 PASS」不再可能——HEAD 有而磁盘无即 FAIL
+  $expected = Get-ExpectedNames
+  if ($null -eq $expected) { Write-Host 'BAILOUT: 无法从 HEAD 树推导期望技能集合（非 git 仓库或 git 不可用）——fail-closed；夹具请用 -Expect a,b,c'; exit 2 }
+  if ($expected.Count -eq 0) { Write-Host 'FAIL: HEAD 树 skills/ 下无任何 SKILL.md，拒绝以空集通过'; exit 1 }
+  foreach ($e in $expected) { if ($skills -notcontains $e) { $problems += "缺失(HEAD 有/磁盘无): skills/$e" } }
+  foreach ($s in $skills) { if ($expected -notcontains $s) { Write-Host "WARN 未入 HEAD（新技能未提交？）: skills/$s" } }
+}
 
 foreach ($root in $rootList) {
   $rootDir = Join-Path $Repo ($root.Replace('/', '\'))
@@ -89,7 +110,7 @@ foreach ($root in $rootList) {
 
 if ($Check) {
   if ($problems.Count) { $problems | ForEach-Object { Write-Host "MISSING/BROKEN: $_" }; exit 1 }
-  Write-Host "LINK HEALTH PASS: $($rootList.Count) 根 × $($skills.Count) 技能"
+  Write-Host "LINK HEALTH PASS: $($rootList.Count) 根 × $($skills.Count) 技能（= HEAD 树 $($expected.Count)）"
   exit 0
 }
 Write-Host "bootstrap 完成（mode=$Mode, 变更点 $fixed）"

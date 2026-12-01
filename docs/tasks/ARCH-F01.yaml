@@ -1,10 +1,13 @@
 id: ARCH-F01
 title: 知识库红灯修复 + 流程 K 文本对齐
 level: L0
-status: 执行中
+status: 待确认
 root: .
 createdAt: 2026-12-01 13:09:49
 claimedBy: lome
+reportedAt: 2026-12-01 13:11:33
+reportSummary: lint 50 条目 0 error exit 0（修复前 R8+R5 exit 1）；glossary 架构师流程/流程 K 改四阶段并标 implement 退役、曳光弹指针→ticket-split；dev-orchestration-pipeline 分工契约同步；meta/index 计数 30；提交 0423125 已随第一批推送（含积压 3 提交 + 流程D产出 ecb2841）；本地门禁 gate-guard/台账 selftest/lint/link-skills --check 全绿；CI 结果待观察
 events:
   - 2026-12-01 13:09:49 | create | by=lome | level=L0 | accept=knowledge-lint 0 error exit 0；术语表与流水线条目的流程 K 无 implement 阶段；随后推送 3 个积压提交与本票（Q1 授权）
   - 2026-12-01 13:10:08 | claim | by=lome
+  - 2026-12-01 13:11:33 | report | by=lome

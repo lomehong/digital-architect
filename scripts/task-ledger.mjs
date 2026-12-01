@@ -154,8 +154,9 @@ export function run(argv) {
       let n = 0, bad = 0
       for (const r of roots) {
         const dir = ledgerDir(r)
-        if (!existsSync(dir)) { console.log(`跳过（无台账目录）：${dir}`); continue }
-        for (const f of readdirSync(dir).filter(f => f.endsWith('.yaml'))) {
+        if (!existsSync(dir)) { console.log(`⚠️ 空台账：无台账目录 ${dir}（0 条，校验无对象）`); continue }
+        // .yml 与 .yaml 同在扫描范围（与 list 对齐；2026-12-01 ARCH-F02）
+        for (const f of readdirSync(dir).filter(f => /\.ya?ml$/.test(f))) {
           const p = join(dir, f)
           try {
             const t = parse(readFileSync(p, 'utf8'))
@@ -167,6 +168,8 @@ export function run(argv) {
         }
       }
       if (bad > 0) { console.error(`台账校验失败：${bad} 处`); return 1 }
+      // 空集假绿守卫（2026-12-01 ARCH-F02）：0 条不是错误，但必须显式说明"校验无对象"，不得冒充"校验通过"
+      if (n === 0) { console.log('⚠️ 空台账 0 条——校验无对象：不是错误，也不是「已校验」'); return 0 }
       console.log(`台账校验通过：${n} 条`)
       return 0
     }
@@ -228,7 +231,21 @@ function selftest() {
   rmSync(dir3, { recursive: true, force: true })
   if (code === 0) throw new Error('--validate 应对「已落定但缺 confirmedBy」报错')
 
-  console.log('selftest 通过（绿：立项→认领→自报→确认→归档 + 阻断边字段 + 校验；红：4 类跳步/缺来源/归档前置/损坏台账）')
+  // ── 空集假绿守卫（2026-12-01 ARCH-F02）：空台账显式警告而非"校验通过"；.yml 也在校验范围 ──
+  const dir4 = mkdtempSync(join(tmpdir(), 'task-ledger-empty-'))
+  const logs = []; const origLog = console.log; console.log = (m) => logs.push(String(m))
+  const emptyCode = run(['--validate', '--root', dir4])
+  console.log = origLog
+  rmSync(dir4, { recursive: true, force: true })
+  if (emptyCode !== 0 || !logs.some(l => l.includes('空台账'))) throw new Error('--validate 对空台账应显式警告「空台账」且 exit 0：' + JSON.stringify(logs))
+  const dir5 = mkdtempSync(join(tmpdir(), 'task-ledger-yml-'))
+  mkdirSync(ledgerDir(dir5), { recursive: true })
+  writeFileSync(join(ledgerDir(dir5), 'T-x.yml'), 'id: T-other\ntitle: x\nlevel: L1\nstatus: 待执行\n')
+  const ymlCode = run(['--validate', '--root', dir5])
+  rmSync(dir5, { recursive: true, force: true })
+  if (ymlCode === 0) throw new Error('--validate 应扫描 .yml 并抓住「文件名与 id 不一致」')
+
+  console.log('selftest 通过（绿：立项→认领→自报→确认→归档 + 阻断边字段 + 校验；红：4 类跳步/缺来源/归档前置/损坏台账；守卫：空台账显式警告 + .yml 入扫描）')
   return 0
 }
 

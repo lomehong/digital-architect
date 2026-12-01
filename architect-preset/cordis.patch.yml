@@ -3,7 +3,9 @@
 # Rebuilt 2026-11-06 against DSH 0.2.2-rc.1 shipped presets/cordis.patch.yml:
 #   - plan-mode section synced to 0.2.2 text
 #   - tool-subagent uses modelSelection/modelDiscovery (0.2.2 field names)
-#   - customSkillDirs uses absolute paths (no baseUrl/package-resolution dependency)
+#   - customSkillDirs uses two placeholder tokens (built-in agent-preset skills dir / architect repo root)
+#     resolved by scripts/install-architect-preset.ps1 at merge time (absolute paths are required in the
+#     profile patch layer — relative ../skills is not resolvable there, proven by e1b3489; 2026-12-01 ARCH-F05)
 # Mounting note: this file is designed to be merged directly into the profile
 # patch layer (home/profiles/web/cordis.patch.yml), which survives upgrades;
 # bundle installation via dsh.profile.bundles is the historical path and was
@@ -157,10 +159,10 @@
             name: '@deepseek-ai/dsh-skill-filesystem'
             config:
               customSkillDirs:
-                # 官方 agent-preset 内置技能（animate 等）——绝对路径，不依赖 baseUrl 解析
-                - 'C:/Users/lome/AppData/Local/dsh-desktop-app-data/node/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-agent-preset/skills'
-                # digital-architect 体系技能（18 件）——绝对路径
-                - 'E:/Development/Code/nodejs/digital-architect/skills'
+                # 官方 agent-preset 内置技能（animate 等）——占位符由 install-architect-preset.ps1 按 $env:DSH_HOME 推导替换
+                - '__DSH_AGENT_PRESET_SKILLS__'
+                # digital-architect 体系技能（18 件）——占位符由 install-architect-preset.ps1 替换为仓根绝对路径
+                - '__ARCHITECT_REPO__/skills'
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
           - id: present

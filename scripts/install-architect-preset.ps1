@@ -6,7 +6,9 @@
   DSH 0.2.2-rc.1 升级器会重建 profile 的 package.json（清空 dsh.profile.bundles 里的
   自定义 bundle），但保留 cordis.patch.yml（只做 .default-bak 备份）。因此本脚本把
   仓内 architect-preset\cordis.patch.yml 的 insert 段合并进 profile patch 层，
-  使预设定义走升级保留的通道。
+  使预设定义走升级保留的通道。仓内 patch 是模板：customSkillDirs 两处占位符
+  （__DSH_AGENT_PRESET_SKILLS__ / __ARCHITECT_REPO__）在合并时按 $env:DSH_HOME 与仓根替换
+  为绝对路径（2026-12-01 ARCH-F05，去机器路径硬编码）。
   幂等：若 patch 中已有 preset-architect 段，先整段移除再追加（-Force 生效），
   避免重复 insert。合并前自动备份目标文件。
 .EXAMPLE
@@ -74,16 +76,31 @@ if ($existing -match '(?m)^\s*-?\s*id:\s*preset-architect') {
 }
 
 # 备份 + 合并
+# 2026-12-01 ARCH-F05：仓内 patch 是模板，两处占位符在此按本机环境替换为绝对路径
+#   （profile patch 层必须绝对路径——相对 ../skills 在该层不可解析，e1b3489 实证）
 $bak = "$patchPath.pre-install.bak"
 Copy-Item $patchPath $bak -Force
-$merged = $existing.TrimEnd() + "`n`n" + (Get-Content $srcPath -Raw)
+$appRoot = Split-Path -Parent $env:DSH_HOME
+$agentPresetSkills = (Join-Path $appRoot 'node\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-agent-preset\skills').Replace('\', '/')
+$repoRootFwd = $repo.Replace('\', '/')                 # 模板中 __ARCHITECT_REPO__ 后自带 /skills 后缀
+$repoSkills = (Join-Path $repo 'skills').Replace('\', '/')
+if (-not (Test-Path $repoSkills)) { Write-Error "仓 skills 目录不存在: $repoSkills（-Repo 位置不对？）"; exit 1 }
+if (-not (Test-Path $agentPresetSkills)) { Write-Warning "DSH 内置技能路径不存在（布局可能随版本变化）: $agentPresetSkills —— preset 的内置技能面将失效，请核对 DSH 安装布局" }
+$tpl = Get-Content $srcPath -Raw
+$resolved = $tpl.Replace('__DSH_AGENT_PRESET_SKILLS__', $agentPresetSkills).Replace('__ARCHITECT_REPO__', $repoRootFwd)
+if ($resolved -match '__DSH_AGENT_PRESET_SKILLS__|__ARCHITECT_REPO__') { Write-Error '模板占位符替换失败（残留）——未写入，备份未动'; exit 1 }
+if (-not ($resolved.Contains("'$repoSkills'"))) { Write-Error "替换结果未包含完整仓 skills 路径 '$repoSkills'（模板后缀与替换值不一致？）——未写入"; exit 1 }
+$merged = $existing.TrimEnd() + "`n`n" + $resolved
 Set-Content -Path $patchPath -Value $merged -Encoding utf8NoBOM -NoNewline
 
 # 校验合并结果
 $check = Get-Content $patchPath -Raw
+if ($check -match '__DSH_AGENT_PRESET_SKILLS__|__ARCHITECT_REPO__') { Write-Error '合并后仍含占位符（异常）——请用备份手动恢复'; exit 1 }
+if (-not ($check.Contains("'$repoSkills'"))) { Write-Error "合并后缺少完整仓 skills 路径 '$repoSkills'——请用备份手动恢复"; exit 1 }
 if ($check -match 'preset-architect') {
     Write-Host "合并完成: $patchPath" -ForegroundColor Green
     Write-Host "备份: $bak"
+    Write-Host "customSkillDirs: $agentPresetSkills ; $repoSkills"
     Write-Host "下一步: 重启 DSH App，然后跑 scripts\verify-dsh-preset.ps1 校验。"
     exit 0
 } else {

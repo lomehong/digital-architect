@@ -6,8 +6,11 @@ link-skills.ps1 — 技能发现根链接铺装与健康检查（bootstrap）
   .\link-skills.ps1                # link 模式（默认）：铺装/修复全部发现根链接（幂等）
   .\link-skills.ps1 -Check        # 只验证不修复（fail-closed，CI 用）
   .\link-skills.ps1 -Mode copy    # 物理复制兜底（给不跟随链接的宿主）
+  .\link-skills.ps1 -UserGlobal            # 用户级技能根（$DSH_HOME\skills）→ 仓 skills/：默认 DRY-RUN 只列计划
+  .\link-skills.ps1 -UserGlobal -Apply     # 真正执行：物理副本先备份为 <name>.bak-<时间戳> 再建 junction
+  .\link-skills.ps1 -UserGlobal -Check     # 校验用户级技能根链接（期望集合同锚定 HEAD 树）
 边界语义（评审缺口 7①，上游先例）:
-  - 目标位置已是实体目录（旧镜像）→ 先移除再建链（幂等重建含此步）；
+  - 目标位置已是实体目录（旧镜像）→ 先移除再建链（幂等重建含此步；-UserGlobal 路径改为备份 .bak）；
   - 发现根本身是指向仓内 skills/ 的链接 → bail 拒绝执行（防自污染）。
 退出码: 0=pass 1=fail 2=内部错误（对齐 gate-guard 三值语义）。
 #>
@@ -17,17 +20,33 @@ param(
   [string]$Roots = '.claude/skills,.omp/skills,.dsh/skills',
   [string]$Repo = '',
   # 2026-12-01 空集假绿修复（ARCH-F02）：-Check 的期望技能集合锚定 HEAD 树；夹具/非 git 场景用 -Expect a,b,c 显式给出
-  [string]$Expect = ''
+  [string]$Expect = '',
+  # 2026-12-01 ARCH-F05：用户级技能根纳入同一链接机制——默认 dry-run，-Apply 才动（物理副本先 .bak 备份）
+  [switch]$UserGlobal,
+  [switch]$Apply
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Repo) { $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path }
 $src = Join-Path $Repo 'skills'
-$rootList = $Roots.Split(',') | ForEach-Object { $_.Trim().Replace('\', '/') } | Where-Object { $_ }
+$rootList = @($Roots.Split(',') | ForEach-Object { $_.Trim().Replace('\', '/') } | Where-Object { $_ })
+if ($UserGlobal) {
+  if ($Mode -eq 'copy') { Write-Host 'BAILOUT: -UserGlobal 仅支持 link 模式'; exit 2 }
+  if (-not $env:DSH_HOME) { Write-Host 'BAILOUT: -UserGlobal 需要 $env:DSH_HOME'; exit 2 }
+  $rootList = @((Join-Path $env:DSH_HOME 'skills'))   # 绝对路径根（ARCH-F05）
+}
+$dryRun = ($UserGlobal -and -not $Apply -and -not $Check)
+$planned = @{}
+
+# 发现根目录解析：相对根挂仓根，绝对根（如 $DSH_HOME\skills）原样使用
+function Resolve-RootDir([string]$r) {
+  if ([IO.Path]::IsPathRooted($r)) { return $r }
+  Join-Path $Repo ($r.Replace('/', '\'))
+}
 
 # 防自污染: 发现根不得位于权威源内部
 $srcFull = (Resolve-Path $src).Path
 foreach ($r in $rootList) {
-  $full = Join-Path $Repo ($r.Replace('/', '\'))
+  $full = Resolve-RootDir $r
   if ($full -like "$srcFull*") { Write-Host "BAILOUT: 发现根 '$r' 位于权威源 skills/ 内部（自污染）"; exit 2 }
 }
 
@@ -59,7 +78,8 @@ if ($Check) {
 }
 
 foreach ($root in $rootList) {
-  $rootDir = Join-Path $Repo ($root.Replace('/', '\'))
+  $rootDir = Resolve-RootDir $root
+  if (-not (Test-Path $rootDir) -and -not $Check) { New-Item -ItemType Directory -Path $rootDir -Force | Out-Null }
   foreach ($name in $skills) {
     $link = Join-Path $rootDir $name
     $target = Join-Path $src $name
@@ -86,22 +106,19 @@ foreach ($root in $rootList) {
       continue
     }
 
-    # link 模式
-    if (Test-Path $link) {
-      $item = Get-Item $link -Force
-      if ($item.LinkType) {
-        $cur = $item.Target
-        $same = $false
-        if ($cur) {
-          try {
-            $rc = (Resolve-Path -LiteralPath $cur).Path
-            $rt = (Resolve-Path -LiteralPath $target).Path
-            $same = $rc -ieq $rt
-          } catch { $same = $false }
-        }
-        if ($same) { continue }   # 已指向正确 → 跳过
-      }
-      Remove-Item $link -Recurse -Force   # 断链/指错 → 移除重建
+    # link 模式：先判定现状，dry-run 只报告，-Apply/默认才动（ARCH-F05）
+    $item = if (Test-Path $link) { Get-Item $link -Force } else { $null }
+    $state = if (-not $item) { '新建' }
+             elseif ($item.LinkType) {
+               $cur = $item.Target; $same = $false
+               if ($cur) { try { $same = ((Resolve-Path -LiteralPath $cur).Path -ieq (Resolve-Path -LiteralPath $target).Path) } catch { $same = $false } }
+               if ($same) { '已链接' } else { '重指(链接指错→重建)' }
+             } else { '替换(物理副本→junction，先备份 .bak)' }
+    if ($dryRun) { Write-Host ("[dry-run] {0}/{1} -> {2}" -f $root, $name, $state); $planned[$state] = 1 + [int]$planned[$state]; continue }
+    if ($state -eq '已链接') { continue }   # 已指向正确 → 跳过
+    if ($item) {
+      if ($item.LinkType) { Remove-Item $link -Force }                                   # 链接：只删链接本身（pwsh 7.6 探针实证不穿透目标）
+      else { Move-Item $link ($link + '.bak-' + (Get-Date -Format 'yyyyMMddHHmmss')) }   # 物理副本：备份而非删除
     }
     New-Item -ItemType Junction -Path $link -Target $target | Out-Null
     $fixed++
@@ -111,6 +128,11 @@ foreach ($root in $rootList) {
 if ($Check) {
   if ($problems.Count) { $problems | ForEach-Object { Write-Host "MISSING/BROKEN: $_" }; exit 1 }
   Write-Host "LINK HEALTH PASS: $($rootList.Count) 根 × $($skills.Count) 技能（= HEAD 树 $($expected.Count)）"
+  exit 0
+}
+if ($dryRun) {
+  $summary = ($planned.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join '，'
+  Write-Host "DRY-RUN（-UserGlobal 未带 -Apply，零写入）：根 $($rootList -join ',') ；计划：$summary ；确认后加 -Apply 执行（物理副本先备份 .bak）"
   exit 0
 }
 Write-Host "bootstrap 完成（mode=$Mode, 变更点 $fixed）"

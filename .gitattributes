@@ -12,3 +12,8 @@
 *.mjs text eol=lf
 *.py text eol=lf
 *.patch text eol=lf
+# 2026-12-01 ARCH-F07：补齐无规则文本类型（此前 .txt/.html/LICENSE 在 autocrlf=true 下检出为 CRLF，
+# git status 出现仅换行符差异的幻影修改；本机实证 10 文件 clean 后哈希与 HEAD 一致）
+*.txt text eol=lf
+*.html text eol=lf
+LICENSE text eol=lf

@@ -1,8 +1,10 @@
 id: ARCH-F07
 title: 卫生杂项：删失效 stash、修 .omp/tools 悬空导入、.gitattributes 规则
 level: L0
-status: 待执行
+status: 执行中
 root: .
 createdAt: 2026-12-01 13:09:50
+claimedBy: lome
 events:
   - 2026-12-01 13:09:50 | create | by=lome | level=L0 | accept=git stash list 空；.omp/tools/architect/index.ts 导入目标存在；.gitattributes 含 *.txt/*.html/LICENSE LF 规则
+  - 2026-12-01 13:22:00 | claim | by=lome

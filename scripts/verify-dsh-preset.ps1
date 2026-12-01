@@ -36,7 +36,7 @@ $profileJson = Join-Path $profileDir 'package.json'
 $appRoot     = Split-Path -Parent $env:DSH_HOME
 $dshBin      = Join-Path $appRoot 'node\node_modules\@deepseek-ai\dsh\lib\bin.js'
 $archSrc     = Join-Path $repo 'architect-preset\cordis.patch.yml'
-# 2026-12-01 ARCH-F05：路径按环境推导，不再写死机器路径（原写死 C:/Users/lome 与 E:/Development）
+# 2026-12-01 ARCH-F05：路径按环境推导，不再写死机器路径（原写死本机用户目录与 E:/ 盘路径）
 $agentPresetSkills = Join-Path $appRoot 'node\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-agent-preset\skills'
 $repoSkills  = (Join-Path $repo 'skills').Replace('\', '/')
 

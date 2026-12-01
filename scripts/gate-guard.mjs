@@ -37,6 +37,9 @@ const PROTECTED = [
   'dsh-architect',
   'omp-architect',
   'dsh-yuyi',
+  // 2026-12-01 评审跟进 G（主人批准）：CI 真实门禁脚本本身——改链接检查逻辑同样需 Gate-Approved
+  'scripts/link-skills.ps1',
+  'scripts/link-skills.sh',
 ]
 
 function git(args) {

@@ -1,4 +1,4 @@
-# requires -Version 5.1
+# requires -Version 7.0   # utf8NoBOM 编码参数需 PS≥6（评审跟进 E：原标 5.1 与实现冲突）
 <#
 .SYNOPSIS
   把架构师 Agent 预设（preset-architect）合并固化到 DSH profile patch 层。
@@ -37,8 +37,6 @@ if ($existing -match '(?m)^\s*-?\s*id:\s*preset-architect') {
         Write-Host "patch 已含 preset-architect，跳过（-Force 可替换为新版）。" -ForegroundColor Yellow
         exit 0
     }
-    # 整段移除旧段：从段首注释行（- insert: 前的 # 注释）或 "- insert:" 起，到文件尾
-    # 本仓源是该文件最后一个顶层条目，直接截掉旧段再追加，保守且可复核
     # 整段移除旧段：按顶层条目边界截取（不能截到文件尾——App 运行时会在
     # patch 尾部动态追加自己的条目，如 agent-default-model，误删会丢用户配置）。
     # 循环移除：历史上重复跑本脚本可能留下多个 architect 段，须全部清掉。

@@ -10,7 +10,8 @@ link-skills.ps1 — 技能发现根链接铺装与健康检查（bootstrap）
   .\link-skills.ps1 -UserGlobal -Apply     # 真正执行：物理副本先备份为 <name>.bak-<时间戳> 再建 junction
   .\link-skills.ps1 -UserGlobal -Check     # 校验用户级技能根链接（期望集合同锚定 HEAD 树）
 边界语义（评审缺口 7①，上游先例）:
-  - 目标位置已是实体目录（旧镜像）→ 先移除再建链（幂等重建含此步；-UserGlobal 路径改为备份 .bak）；
+  - 目标位置已是实体目录 → 先移除再建链（幂等重建含此步）；**仅 -UserGlobal 模式**对物理副本先备份 <name>.bak-<时间戳>，
+    仓内默认模式保持原语义直接移除旧镜像（备份副本留在发现根内会被宿主当技能发现——评审跟进 A）；
   - 发现根本身是指向仓内 skills/ 的链接 → bail 拒绝执行（防自污染）。
 退出码: 0=pass 1=fail 2=内部错误（对齐 gate-guard 三值语义）。
 #>
@@ -73,13 +74,16 @@ if ($Check) {
   $expected = Get-ExpectedNames
   if ($null -eq $expected) { Write-Host 'BAILOUT: 无法从 HEAD 树推导期望技能集合（非 git 仓库或 git 不可用）——fail-closed；夹具请用 -Expect a,b,c'; exit 2 }
   if ($expected.Count -eq 0) { Write-Host 'FAIL: HEAD 树 skills/ 下无任何 SKILL.md，拒绝以空集通过'; exit 1 }
-  foreach ($e in $expected) { if ($skills -notcontains $e) { $problems += "缺失(HEAD 有/磁盘无): skills/$e" } }
-  foreach ($s in $skills) { if ($expected -notcontains $s) { Write-Host "WARN 未入 HEAD（新技能未提交？）: skills/$s" } }
+  foreach ($e in $expected) { if ($skills -cnotcontains $e) { $problems += "缺失(HEAD 有/磁盘无): skills/$e" } }   # -cnotcontains：与 mjs/sh 同为大小写敏感（评审跟进 D）
+  foreach ($s in $skills) { if ($expected -cnotcontains $s) { Write-Host "WARN 未入 HEAD（新技能未提交？）: skills/$s" } }
 }
 
 foreach ($root in $rootList) {
   $rootDir = Resolve-RootDir $root
-  if (-not (Test-Path $rootDir) -and -not $Check) { New-Item -ItemType Directory -Path $rootDir -Force | Out-Null }
+  if (-not (Test-Path $rootDir) -and -not $Check) {
+    if ($dryRun) { Write-Host "[dry-run] 根目录不存在（-Apply 时将新建）: $rootDir" }   # dry-run 零写入，不建目录（评审跟进 B）
+    else { New-Item -ItemType Directory -Path $rootDir -Force | Out-Null }
+  }
   foreach ($name in $skills) {
     $link = Join-Path $rootDir $name
     $target = Join-Path $src $name
@@ -106,19 +110,26 @@ foreach ($root in $rootList) {
       continue
     }
 
-    # link 模式：先判定现状，dry-run 只报告，-Apply/默认才动（ARCH-F05）
+    # link 模式：先判定现状（key/label 分离），dry-run 只报告；-Apply/默认才动（ARCH-F05；评审跟进 A/D）
     $item = if (Test-Path $link) { Get-Item $link -Force } else { $null }
-    $state = if (-not $item) { '新建' }
-             elseif ($item.LinkType) {
-               $cur = $item.Target; $same = $false
-               if ($cur) { try { $same = ((Resolve-Path -LiteralPath $cur).Path -ieq (Resolve-Path -LiteralPath $target).Path) } catch { $same = $false } }
-               if ($same) { '已链接' } else { '重指(链接指错→重建)' }
-             } else { '替换(物理副本→junction，先备份 .bak)' }
-    if ($dryRun) { Write-Host ("[dry-run] {0}/{1} -> {2}" -f $root, $name, $state); $planned[$state] = 1 + [int]$planned[$state]; continue }
-    if ($state -eq '已链接') { continue }   # 已指向正确 → 跳过
+    $key = if (-not $item) { 'create' }
+           elseif ($item.LinkType) {
+             $cur = $item.Target; $same = $false
+             if ($cur) { try { $same = ((Resolve-Path -LiteralPath $cur).Path -ieq (Resolve-Path -LiteralPath $target).Path) } catch { $same = $false } }
+             if ($same) { 'linked' } else { 'relink' }
+           } else { 'replace' }
+    $label = switch ($key) {
+      'create' { '新建' }
+      'linked' { '已链接' }
+      'relink' { '重指(链接指错→重建)' }
+      'replace' { if ($UserGlobal) { '替换(物理副本→junction，先备份 .bak)' } else { '替换(旧镜像→移除重建)' } }
+    }
+    if ($dryRun) { Write-Host ("[dry-run] {0}/{1} -> {2}" -f $root, $name, $label); $planned[$label] = 1 + [int]$planned[$label]; continue }
+    if ($key -eq 'linked') { continue }   # 已指向正确 → 跳过
     if ($item) {
-      if ($item.LinkType) { Remove-Item $link -Force }                                   # 链接：只删链接本身（pwsh 7.6 探针实证不穿透目标）
-      else { Move-Item $link ($link + '.bak-' + (Get-Date -Format 'yyyyMMddHHmmss')) }   # 物理副本：备份而非删除
+      if ($item.LinkType) { Remove-Item $link -Force }                                                 # 链接：只删链接本身（pwsh 7.6 探针实证不穿透目标）
+      elseif ($UserGlobal) { Move-Item $link ($link + '.bak-' + (Get-Date -Format 'yyyyMMddHHmmss')) }  # 用户级物理副本：备份而非删除（仅 -UserGlobal）
+      else { Remove-Item $link -Recurse -Force }                                                        # 仓内旧镜像：按原语义移除
     }
     New-Item -ItemType Junction -Path $link -Target $target | Out-Null
     $fixed++
@@ -132,7 +143,7 @@ if ($Check) {
 }
 if ($dryRun) {
   $summary = ($planned.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join '，'
-  Write-Host "DRY-RUN（-UserGlobal 未带 -Apply，零写入）：根 $($rootList -join ',') ；计划：$summary ；确认后加 -Apply 执行（物理副本先备份 .bak）"
+  Write-Host "DRY-RUN（-UserGlobal 未带 -Apply，零写入）：根 $($rootList -join ',') ；计划：$summary ；确认后加 -Apply 执行（用户级物理副本先备份 .bak）"
   exit 0
 }
 Write-Host "bootstrap 完成（mode=$Mode, 变更点 $fixed）"

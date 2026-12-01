@@ -97,7 +97,10 @@ function selftest() {
   }
 }
 
-if (process.argv.includes('--selftest')) { selftest(); process.exit(0) }
+// 导入守卫（评审跟进 D）：被 import 时只暴露纯函数，不跑 main；导出仅供 --selftest 与夹具复用
+const isMain = import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('check-skills-sync.mjs')
+if (isMain) {
+  if (process.argv.includes('--selftest')) { selftest(); process.exit(0) }
 
 const repo = process.cwd()
 const actual = diskSkillNames(path.join(repo, 'skills'))
@@ -122,3 +125,4 @@ if (problems.length === 0) {
 problems.forEach(p => console.error('FAIL: ' + p))
 console.error(`链接健康检查 FAIL（${problems.length} 处）——运行 scripts/link-skills bootstrap 修复；若为「缺失(HEAD 有/磁盘无)」请先 git restore --worktree -- skills/`)
 process.exit(1)
+}

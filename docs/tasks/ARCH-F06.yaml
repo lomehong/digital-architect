@@ -1,10 +1,13 @@
 id: ARCH-F06
 title: 子模块：omp-architect 指针 +1、dsh-architect README 去 ./omp、lib 本地重建
 level: L1
-status: 执行中
+status: 待确认
 root: .
 createdAt: 2026-12-01 13:09:50
 claimedBy: lome
+reportedAt: 2026-12-01 13:27:20
+reportSummary: omp-architect 指针 2592199→006287d（fetch 确认 origin/main，bun test 68 pass/0 fail 后提交）；dsh-architect README oh-my-pi 节校正（./omp、lib/omp.js、src/omp.ts 已不存在→指向 omp-architect），子仓提交 e4f32d0 已先 push origin/main；父仓指针提交带 Gate-Approved 并推送；本地 lib/ 重建（gitignore 产物，不入库）；dsh-architect vitest 40/40 回归
 events:
   - 2026-12-01 13:09:50 | create | by=lome | level=L1 | accept=bun test 绿后 omp-architect 指针=006287d；dsh-architect README 无 ./omp 导出声称；子仓先 push 再推父仓指针；lib/ 不入库
   - 2026-12-01 13:26:17 | claim | by=lome
+  - 2026-12-01 13:27:20 | report | by=lome

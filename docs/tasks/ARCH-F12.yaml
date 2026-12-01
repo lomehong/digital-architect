@@ -1,0 +1,8 @@
+id: ARCH-F12
+title: 后续：三脚本去重——link-skills.ps1 -Check 委托 check-skills-sync.mjs，消除 HEAD 锚定期望逻辑三份实现的漂移
+level: L1
+status: 待执行
+root: .
+createdAt: 2026-12-01 13:37:17
+events:
+  - 2026-12-01 13:37:17 | create | by=lome | level=L1 | accept=三脚本共享单一期望集合实现（或 ps1 -Check 委托 node 脚本）；-Roots/-UserGlobal 自定义根仍可用；三处 selftest/实跑口径一致；提交带 Gate-Approved

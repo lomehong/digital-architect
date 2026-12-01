@@ -15,7 +15,7 @@ owner: 主人
 
 | 术语 | 一句话索引 | 权威定义 |
 |---|---|---|
-| 架构师流程 | digest→design→review→implement→回灌 五阶段 | `skills/architect-*/SKILL.md` |
+| 架构师流程 | 「流程 K」的别称：digest→design→review→回灌 四阶段（2026-10-11 起 implement 退役，执行转流程 D） | `AGENTS.md` + `skills/architect-*/SKILL.md` |
 | 需求包 | 需求准入产出物（六项覆盖检查表+准入结论） | `skills/architect-prd-digest/SKILL.md` |
 | 技术方案 | 六维度可执行设计（Do/Don't/系统覆盖/证据/风险/验证） | `skills/architect-design/SKILL.md` |
 | 评审五问 | 改哪里/为什么改/影响谁/如何验证/还有什么没确认 | `skills/architect-review/SKILL.md` |
@@ -29,7 +29,7 @@ owner: 主人
 | 回灌 | 会话经验沉淀回知识库的闭环 | `principle/production-writeback-pipeline.md` |
 | 拷问（grilling） | 对齐后才准出的结构化问询，3 轮上限 | `skills/architect-prd-digest/SKILL.md` 第二步 |
 | 统一语言 | 项目术语共享词表，降啰嗦省 token | 本文件 + `principle/writing-for-agents.md` |
-| 曳光弹切片 | 切穿所有层、可独立验收的垂直薄片 | `skills/architect-design/SKILL.md` 五规则 |
+| 曳光弹切片 | 切穿所有层、可独立验收的垂直薄片 | `skills/ticket-split/SKILL.md` |
 | expand–contract | 宽改三段式：扩展→分批迁移→收缩 | `skills/architect-design/SKILL.md` 五规则 |
 | 阻断边 | 票间依赖显式声明（看板 `blocked_by`） | `skills/architect-design/SKILL.md` 五规则 |
 | 就绪边界 | 所有 blocker 已落定的票集合，可并发执行 | `skills/ticket-split/SKILL.md` |
@@ -38,8 +38,10 @@ owner: 主人
 | 发现根 | 宿主扫描技能的目录（.claude/.omp/.dsh/容器直挂） | `docs/designs/2026-10-10-技能发现根链接化收敛-技术方案.md` |
 | 兼容链接 | 指回权威源 skills/ 的机器本地链接 | `scripts/link-skills.ps1|.sh` |
 | 流程 D | 研发执行编排链路：grilling→spec-align→ticket-split→impl-discipline→dual-axis-review→retro | `principle/dev-orchestration-pipeline.md` |
-| 流程 K | 架构师决策产出流程：digest→design→review→implement→回灌 | `skills/architect-*/SKILL.md` |
+| 流程 K | 架构师决策产出流程：digest→design→review→回灌（无实施环节，落定方案从 ticket-split 转入流程 D） | `AGENTS.md` + `skills/architect-*/SKILL.md` |
 | 规格对齐 | 对话收敛成可拆票规格（用户故事级）+GLOSSARY/ADR 内联维护 | `skills/spec-align/SKILL.md` |
 | 接缝（seam） | 测试只打的公共边界点；先约定接缝清单后写测试 | `skills/impl-discipline/SKILL.md` |
 | 双轴评审 | 标准轴+规格轴并行子代理评审，分轴呈现永不 rerank | `skills/dual-axis-review/SKILL.md` |
 | 诊断闭环 | 硬 bug 六阶段：反馈环→复现最小化→假设排序→单变量探针→修复回归→清理 | `skills/impl-discipline/SKILL.md` |
+| 空集假绿 | 检查脚本的期望集合取自被检对象自身，对象为空时"零项 PASS"——接线≠行为 | `docs/designs/2026-12-01-体系缺口修复-研发规格.md` §1/§4 D-1 |
+| 穿透删除 | 删除工具沿 junction/symlink 进入目标删文件而留下目标目录（robocopy /MIR /XJ 实证）；清含链接的树用 rmdir /s /q | `docs/designs/2026-12-01-体系缺口修复-研发规格.md` §1 |

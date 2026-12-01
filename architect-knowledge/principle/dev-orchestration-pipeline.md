@@ -24,11 +24,11 @@ owner: 主人
 | `dual-axis-review` | engineering/code-review | review 实现评审双轴节 | 双轴协议独立化；纪律源本仓化（SKILL.md 纪律摘要）；smell 12 条全文随 brief |
 | `retro` | engineering/retro | implement 第六步第 4 项 | 七类保留；落点本仓化（GLOSSARY/知识漂移/技能修订）；每会话收尾一问 |
 
-不装件清单：wayfinder / triage / ask-matt / setup-matt-pocock-skills / teach / handoff / to-spec / implement-spec / pr / wizard / codebase-design 等其余上游件均不装（to-spec 语义并入 spec-align；implement-spec 的 ready-frontier 已在流程 K implement；pr 可逆性字段已在 adapters）。
+不装件清单：wayfinder / triage / ask-matt / setup-matt-pocock-skills / teach / handoff / to-spec / implement-spec / pr / wizard / codebase-design 等其余上游件均不装（to-spec 语义并入 spec-align；implement-spec 的 ready-frontier 已在流程 D（ticket-split 就绪边界 + impl-discipline）；pr 可逆性字段已在 adapters）。
 
 ## 双流程分工契约
 
-- **流程 K（决策产出与知识）**：主人需求 → 需求包（digest）→ 方案（design）→ 评审（review）→ 落定 → 执行（implement）→ 回灌；
+- **流程 K（决策产出与知识）**：主人需求 → 需求包（digest）→ 方案（design）→ 评审（review）→ 落定 → 回灌；落定方案的**执行**从 design 第七步拆票转入流程 D（2026-10-11 起 implement 退役，无实施环节）；
 - **流程 D（研发执行编排）**：grilling → spec-align → ticket-split → impl-discipline → dual-axis-review → retro；
 - **入口**：A=主人研发编排类需求直入流程 D；B=流程 K 落定方案从拆票转入（design 第七步装载 ticket-split）；C=单件直调（任意会话需要单件能力）；
 - **出口（统一）**：自报（report/评审结论/建议清单）→ 主人 confirm 才落定（唯一落定门）。

@@ -1,3 +1,14 @@
+---
+title: DSH 升级防丢预设 playbook（架构师 + 数字分身）
+domain: dsh-ecosystem
+source:
+  origin: digital-architect 执行实证（2026-11-06，DSH 0.2.2-rc.1 升级；提交 e1b3489 / 7cc59ab）
+  ref: scripts/verify-dsh-preset.ps1；architect-preset/cordis.patch.yml
+confirmed: 2026-11-06
+status: 已确认
+owner: 主人
+---
+
 # DSH 升级防丢预设 playbook（架构师 + 数字分身）
 
 > 2026-11-06 落定，DSH 0.2.2-rc.1 实证。主人已确认升级重启后两预设恢复。
